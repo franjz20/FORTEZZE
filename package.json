@@ -1,0 +1,27 @@
+{
+  "name": "fortezze",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Marketplace Fortezze - catalogo con contacto por WhatsApp",
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "dev:api": "pnpm --filter @fortezze/api run dev",
+    "dev:web": "pnpm --filter @fortezze/web run dev",
+    "build": "pnpm -r run build",
+    "lint": "eslint .",
+    "test": "pnpm -r run test",
+    "db:up": "docker compose up -d",
+    "db:migrate": "pnpm --filter @fortezze/api run prisma:migrate",
+    "db:seed": "pnpm --filter @fortezze/api run seed"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "embedded-postgres": "18.6.0-beta.19",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "typescript-eslint": "^8.73.0"
+  }
+}
