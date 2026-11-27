@@ -1,10 +1,13 @@
+import Link from 'next/link';
+
 interface Props {
   page: number;
   totalPages: number;
-  onChange: (page: number) => void;
+  /** Querystring base (sin page) para construir los links, ej: "q=auto&sort=newest" */
+  query: string;
 }
 
-export default function Pagination({ page, totalPages, onChange }: Props) {
+export default function Pagination({ page, totalPages, query }: Props) {
   if (totalPages <= 1) return null;
   const pages = Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
     if (totalPages <= 7) return i + 1;
@@ -12,34 +15,31 @@ export default function Pagination({ page, totalPages, onChange }: Props) {
     if (page >= totalPages - 3) return totalPages - 6 + i;
     return page - 3 + i;
   });
+  const href = (p: number) => `/catalogo?${query ? `${query}&` : ''}page=${p}`;
+
+  const btn =
+    'rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:border-brand-500';
+  const disabled = 'pointer-events-none opacity-40';
 
   return (
     <nav className="mt-8 flex items-center justify-center gap-1">
-      <button
-        disabled={page <= 1}
-        onClick={() => onChange(page - 1)}
-        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm disabled:opacity-40"
-      >
+      <Link href={href(page - 1)} aria-disabled={page <= 1} className={`${btn} ${page <= 1 ? disabled : ''}`}>
         ←
-      </button>
+      </Link>
       {pages.map((p) => (
-        <button
+        <Link
           key={p}
-          onClick={() => onChange(p)}
+          href={href(p)}
           className={`rounded-lg px-3 py-1.5 text-sm ${
-            p === page ? 'bg-brand-600 font-bold text-white' : 'border border-slate-300 hover:border-brand-500'
+            p === page ? 'bg-brand-600 font-bold text-white' : btn
           }`}
         >
           {p}
-        </button>
+        </Link>
       ))}
-      <button
-        disabled={page >= totalPages}
-        onClick={() => onChange(page + 1)}
-        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm disabled:opacity-40"
-      >
+      <Link href={href(page + 1)} aria-disabled={page >= totalPages} className={`${btn} ${page >= totalPages ? disabled : ''}`}>
         →
-      </button>
+      </Link>
     </nav>
   );
 }

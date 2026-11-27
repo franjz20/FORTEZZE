@@ -1,6 +1,9 @@
+'use client';
+
 import { FormEvent, useState } from 'react';
 import type { Product } from '../lib/types';
-import { productConsultUrl, useSiteConfig } from '../lib/whatsapp';
+import { productConsultUrl } from '../lib/whatsapp';
+import { useSiteConfig } from '../lib/use-site-config';
 import { api } from '../lib/api';
 
 /**

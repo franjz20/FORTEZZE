@@ -9,6 +9,7 @@
 - Build: `pnpm build` · Lint: `pnpm lint` · Tests: `pnpm test` (vitest en apps/api)
 - Migraciones Prisma: `pnpm --filter @fortezze/api exec prisma migrate dev` (requiere DATABASE_URL válida)
 - Seed: `pnpm db:seed`
+- Next.js: páginas públicas son server components con ISR (`revalidate` en `apiGet`); filtros del catálogo via searchParams. `/api/*` en el browser pasa por el route handler `app/api/[...path]` que proxea al API e inyecta el JWT desde la cookie httpOnly `fortezze_token` (login en `app/api/auth/login`). `API_INTERNAL_URL` en `apps/web/.env` apunta al API.
 
 ## Convenciones
 

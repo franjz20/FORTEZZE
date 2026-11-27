@@ -1,4 +1,7 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
+import Image from 'next/image';
 import type { Product } from '../lib/types';
 import { formatPrice } from '../lib/format';
 import { useCart } from '../store/cart';
@@ -12,9 +15,15 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-      <Link to={`/producto/${product.slug}`} className="relative block aspect-square bg-slate-100">
+      <Link href={`/producto/${product.slug}`} className="relative block aspect-square bg-slate-100">
         {image ? (
-          <img src={image} alt={product.title} className="h-full w-full object-cover" loading="lazy" />
+          <Image
+            src={image}
+            alt={product.title}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover"
+          />
         ) : (
           <div className="flex h-full items-center justify-center text-4xl text-slate-300">📦</div>
         )}
@@ -35,7 +44,7 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
       </Link>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <Link to={`/producto/${product.slug}`} className="line-clamp-2 text-sm font-medium text-slate-800 hover:text-brand-700">
+        <Link href={`/producto/${product.slug}`} className="line-clamp-2 text-sm font-medium text-slate-800 hover:text-brand-700">
           {product.title}
         </Link>
         <p className="text-xs text-slate-400">{product.category.name}</p>
@@ -65,7 +74,7 @@ export default function ProductCard({ product }: { product: Product }) {
             </button>
           ) : (
             <Link
-              to={`/producto/${product.slug}`}
+              href={`/producto/${product.slug}`}
               className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
             >
               Consultar

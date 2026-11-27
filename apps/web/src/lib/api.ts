@@ -1,4 +1,9 @@
-const BASE = import.meta.env.VITE_API_URL || '/api';
+/**
+ * Cliente HTTP del browser. Las llamadas a /api/* las resuelve el
+ * route handler proxy (app/api/[...path]) que reenvia al API NestJS
+ * e inyecta el JWT desde la cookie httpOnly cuando existe.
+ */
+export const API_BASE = '/api';
 
 export class ApiError extends Error {
   constructor(
@@ -9,23 +14,18 @@ export class ApiError extends Error {
   }
 }
 
-function authHeaders(): Record<string, string> {
-  const token = localStorage.getItem('fortezze_token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      ...authHeaders(),
       ...(options.headers ?? {}),
     },
   });
   if (res.status === 401 && !path.startsWith('/auth')) {
-    localStorage.removeItem('fortezze_token');
-    if (location.pathname.startsWith('/admin')) location.href = '/admin/login';
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+      window.location.href = '/admin/login';
+    }
   }
   if (!res.ok) {
     let message = `Error ${res.status}`;

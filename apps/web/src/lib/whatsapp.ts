@@ -1,22 +1,14 @@
 import type { Currency, Product, SiteConfig } from './types';
-import { api } from './api';
-import { useQuery } from '@tanstack/react-query';
 import { formatPrice } from './format';
 
-export function useSiteConfig() {
-  return useQuery({
-    queryKey: ['site-config'],
-    queryFn: () => api.get<SiteConfig>('/config'),
-    staleTime: Infinity,
-  });
-}
+/**
+ * Builders puros de mensajes/links de WhatsApp.
+ * Usados tanto en cliente (componentes) como en servidor (metadata, CTAs).
+ * Mantener sincronizado con apps/api/src/whatsapp/whatsapp.service.ts.
+ */
 
 function waNumber(config?: SiteConfig): string {
   return (config?.whatsappNumber || '').replace(/\D/g, '');
-}
-
-function priceOrConsult(price: number | string | null | undefined, currency: Currency): string {
-  return formatPrice(price, currency);
 }
 
 export function buildProductMessage(product: Product, note?: string): string {
@@ -26,7 +18,7 @@ export function buildProductMessage(product: Product, note?: string): string {
       : 'Hola, me interesa este producto:',
     '',
     `*${product.title}*`,
-    `Precio: ${priceOrConsult(product.price, product.currency)}`,
+    `Precio: ${formatPrice(product.price, product.currency)}`,
   ];
   if (product.listingType === 'RENT') lines.push('Tipo: Alquiler');
   lines.push(`Condicion: ${product.condition === 'NEW' ? 'Nuevo' : 'Usado'}`);

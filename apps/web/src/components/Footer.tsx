@@ -1,5 +1,19 @@
-import { Link } from 'react-router-dom';
-import { useSiteConfig, waUrl } from '../lib/whatsapp';
+'use client';
+
+import { useSiteConfig } from '../lib/use-site-config';
+import { waUrl } from '../lib/whatsapp';
+import Link from 'next/link';
+
+const CATEGORIES = [
+  { slug: 'automotores', label: 'Automotores' },
+  { slug: 'inmuebles', label: 'Inmuebles' },
+  { slug: 'antiguedades', label: 'Antigüedades' },
+  { slug: 'joyas', label: 'Joyas' },
+  { slug: 'celulares', label: 'Celulares' },
+  { slug: 'muebles', label: 'Muebles' },
+  { slug: 'deportes', label: 'Deportes' },
+  { slug: 'servicios', label: 'Servicios' },
+];
 
 export default function Footer() {
   const { data: config } = useSiteConfig();
@@ -7,7 +21,7 @@ export default function Footer() {
     <footer className="mt-16 border-t border-slate-200 bg-white">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-3">
         <div>
-          <p className="text-lg font-extrabold text-brand-700">{config?.siteName || 'Fortezze'}</p>
+          <p className="text-lg font-extrabold text-brand-700">{config?.siteName || 'FORTEZZE'}</p>
           <p className="mt-2 text-sm text-slate-500">
             Marketplace con miles de productos. Comprá fácil y contactanos directo por WhatsApp.
           </p>
@@ -15,14 +29,13 @@ export default function Footer() {
         <div>
           <p className="font-semibold">Categorias</p>
           <ul className="mt-2 space-y-1 text-sm text-slate-500">
-            <li><Link className="hover:text-brand-600" to="/catalogo?category=automotores">Automotores</Link></li>
-            <li><Link className="hover:text-brand-600" to="/catalogo?category=inmuebles">Inmuebles</Link></li>
-            <li><Link className="hover:text-brand-600" to="/catalogo?category=antiguedades">Antigüedades</Link></li>
-            <li><Link className="hover:text-brand-600" to="/catalogo?category=joyas">Joyas</Link></li>
-            <li><Link className="hover:text-brand-600" to="/catalogo?category=celulares">Celulares</Link></li>
-            <li><Link className="hover:text-brand-600" to="/catalogo?category=muebles">Muebles</Link></li>
-            <li><Link className="hover:text-brand-600" to="/catalogo?category=deportes">Deportes</Link></li>
-            <li><Link className="hover:text-brand-600" to="/catalogo?category=servicios">Servicios</Link></li>
+            {CATEGORIES.map((c) => (
+              <li key={c.slug}>
+                <Link className="hover:text-brand-600" href={`/catalogo?category=${c.slug}`}>
+                  {c.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
         <div>
@@ -38,7 +51,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-400">
-        © {new Date().getFullYear()} {config?.siteName || 'Fortezze'}. Todos los derechos reservados.
+        © {new Date().getFullYear()} {config?.siteName || 'FORTEZZE'}. Todos los derechos reservados.
       </div>
     </footer>
   );

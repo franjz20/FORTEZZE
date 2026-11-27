@@ -1,24 +1,28 @@
+'use client';
+
 import { FormEvent, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCart } from '../store/cart';
-import { useSiteConfig, waUrl } from '../lib/whatsapp';
+import { useSiteConfig } from '../lib/use-site-config';
+import { waUrl } from '../lib/whatsapp';
 
 export default function Header() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const count = useCart((s) => s.count());
   const [q, setQ] = useState('');
   const { data: config } = useSiteConfig();
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault();
-    navigate(q.trim() ? `/catalogo?q=${encodeURIComponent(q.trim())}` : '/catalogo');
+    router.push(q.trim() ? `/catalogo?q=${encodeURIComponent(q.trim())}` : '/catalogo');
   };
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-        <Link to="/" className="text-xl font-extrabold tracking-tight text-brand-700">
-          {config?.siteName || 'Fortezze'}
+        <Link href="/" className="text-xl font-extrabold tracking-tight text-brand-700">
+          {config?.siteName || 'FORTEZZE'}
         </Link>
 
         <form onSubmit={onSearch} className="hidden flex-1 md:block">
@@ -40,7 +44,7 @@ export default function Header() {
             WhatsApp
           </a>
           <Link
-            to="/carrito"
+            href="/carrito"
             className="relative rounded-full border border-slate-300 px-4 py-2 text-sm font-medium hover:border-brand-500"
           >
             Carrito
@@ -50,14 +54,6 @@ export default function Header() {
               </span>
             )}
           </Link>
-          <NavLink
-            to="/admin"
-            className={({ isActive }) =>
-              `rounded-full px-3 py-2 text-sm ${isActive ? 'text-brand-700' : 'text-slate-500 hover:text-slate-800'}`
-            }
-          >
-            Admin
-          </NavLink>
         </nav>
       </div>
       <form onSubmit={onSearch} className="px-4 pb-3 md:hidden">

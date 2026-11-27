@@ -1,5 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
-import { api } from '../lib/api';
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import type { Category } from '../lib/types';
 
 export interface CatalogFilters {
@@ -14,41 +16,52 @@ export interface CatalogFilters {
 }
 
 export default function CatalogFilters({
-  filters,
-  onChange,
+  categories,
+  initial,
 }: {
-  filters: CatalogFilters;
-  onChange: (f: CatalogFilters) => void;
+  categories: Category[];
+  initial: CatalogFilters;
 }) {
-  const { data: categories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => api.get<Category[]>('/categories'),
-    staleTime: 300_000,
-  });
+  const router = useRouter();
+  const [q, setQ] = useState(initial.q ?? '');
 
   const flat = (cats: Category[] | undefined): Category[] =>
     (cats ?? []).flatMap((c) => [c, ...flat(c.children)]);
 
-  const set = (patch: Partial<CatalogFilters>) => onChange({ ...filters, ...patch });
+  const apply = (patch: Partial<CatalogFilters>) => {
+    const merged: CatalogFilters = { ...initial, ...patch };
+    const sp = new URLSearchParams();
+    Object.entries(merged).forEach(([k, v]) => {
+      if (v) sp.set(k, v);
+    });
+    router.push(`/catalogo?${sp.toString()}`);
+  };
+
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    apply({ q: q.trim() || undefined });
+  };
+
+  const selectClass = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm';
 
   return (
     <aside className="space-y-5">
-      <div>
+      <form onSubmit={submitSearch}>
         <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">Buscar</label>
         <input
-          value={filters.q ?? ''}
-          onChange={(e) => set({ q: e.target.value })}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
           placeholder="Texto..."
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
         />
-      </div>
+      </form>
 
       <div>
         <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">Categoria</label>
         <select
-          value={filters.category ?? ''}
-          onChange={(e) => set({ category: e.target.value || undefined })}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          value={initial.category ?? ''}
+          onChange={(e) => apply({ category: e.target.value || undefined })}
+          className={selectClass}
         >
           <option value="">Todas</option>
           {flat(categories).map((c) => (
@@ -66,16 +79,16 @@ export default function CatalogFilters({
           <input
             type="number"
             min={0}
-            value={filters.minPrice ?? ''}
-            onChange={(e) => set({ minPrice: e.target.value })}
+            defaultValue={initial.minPrice ?? ''}
+            onBlur={(e) => apply({ minPrice: e.target.value || undefined })}
             placeholder="Min"
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
           <input
             type="number"
             min={0}
-            value={filters.maxPrice ?? ''}
-            onChange={(e) => set({ maxPrice: e.target.value })}
+            defaultValue={initial.maxPrice ?? ''}
+            onBlur={(e) => apply({ maxPrice: e.target.value || undefined })}
             placeholder="Max"
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
@@ -85,9 +98,9 @@ export default function CatalogFilters({
       <div>
         <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">Condicion</label>
         <select
-          value={filters.condition ?? ''}
-          onChange={(e) => set({ condition: e.target.value || undefined })}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          value={initial.condition ?? ''}
+          onChange={(e) => apply({ condition: e.target.value || undefined })}
+          className={selectClass}
         >
           <option value="">Todas</option>
           <option value="NEW">Nuevo</option>
@@ -98,9 +111,9 @@ export default function CatalogFilters({
       <div>
         <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">Tipo</label>
         <select
-          value={filters.listingType ?? ''}
-          onChange={(e) => set({ listingType: e.target.value || undefined })}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          value={initial.listingType ?? ''}
+          onChange={(e) => apply({ listingType: e.target.value || undefined })}
+          className={selectClass}
         >
           <option value="">Todos</option>
           <option value="SALE">Venta</option>
@@ -111,9 +124,9 @@ export default function CatalogFilters({
       <div>
         <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">Moneda</label>
         <select
-          value={filters.currency ?? ''}
-          onChange={(e) => set({ currency: e.target.value || undefined })}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          value={initial.currency ?? ''}
+          onChange={(e) => apply({ currency: e.target.value || undefined })}
+          className={selectClass}
         >
           <option value="">Todas</option>
           <option value="ARS">ARS ($)</option>
@@ -124,9 +137,9 @@ export default function CatalogFilters({
       <div>
         <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">Ordenar por</label>
         <select
-          value={filters.sort ?? 'newest'}
-          onChange={(e) => set({ sort: e.target.value })}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          value={initial.sort ?? 'newest'}
+          onChange={(e) => apply({ sort: e.target.value })}
+          className={selectClass}
         >
           <option value="newest">Mas nuevos</option>
           <option value="relevant">Relevancia</option>
@@ -136,7 +149,7 @@ export default function CatalogFilters({
       </div>
 
       <button
-        onClick={() => onChange({})}
+        onClick={() => router.push('/catalogo')}
         className="w-full rounded-lg border border-slate-300 py-2 text-sm text-slate-600 hover:bg-slate-100"
       >
         Limpiar filtros
